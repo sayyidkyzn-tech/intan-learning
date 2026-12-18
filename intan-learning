@@ -1,0 +1,1380 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning with Intan — Islamic Montessori & Play-Based Learning</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka, Plus Jakarta Sans, Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FFFCF5',
+                        sun: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        },
+                        skybrand: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        },
+                        pinkbrand: {
+                            50: '#FDF2F8',
+                            100: '#FCE7F3',
+                            400: '#F472B6',
+                            500: '#EC4899',
+                            600: '#DB2777',
+                        },
+                        mint: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            500: '#10B981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFCF5;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        .bg-dots {
+            background-image: radial-gradient(#CBD5E1 1.1px, transparent 1.1px);
+            background-size: 24px 24px;
+        }
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Sand Tray Texture */
+        #sand-canvas {
+            background: radial-gradient(circle at 30% 30%, #FEF3C7 0%, #FDE68A 45%, #FCD34D 100%);
+            touch-action: none;
+            cursor: crosshair;
+        }
+        /* Roll Animation for Red Ball (Kata Kerja) */
+        @keyframes rollRight {
+            0% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(120px) rotate(360deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        .rolling {
+            animation: rollRight 1.6s ease-in-out;
+        }
+        /* Confetti particle */
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(140px) rotate(540deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            animation: confettiFall 1.2s ease-out forwards;
+            pointer-events: none;
+        }
+        /* Toast */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        /* Print Styles A4 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-target, .print-target * {
+                visibility: visible;
+            }
+            .print-target {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                padding: 12mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #FFFCF5; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    </style>
+</head>
+<body class="font-sans antialiased text-slate-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="no-print"></div>
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header id="main-navbar" class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/70 transition-all no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#hero" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sun-400 via-amber-400 to-sun-500 flex items-center justify-center shadow-md shadow-sun-400/30 group-hover:scale-105 transition">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-lg sm:text-xl text-slate-900 leading-none block">Learning with <span class="text-skybrand-600">Intan</span></span>
+                        <span class="text-[11px] font-semibold text-pinkbrand-600 tracking-wide">Islamic Montessori • 3–6 Thn</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-5 text-sm font-semibold text-slate-600">
+                    <a href="#lab" class="nav-link hover:text-skybrand-600 transition">Lab Belajar</a>
+                    <a href="#kurikulum" class="nav-link hover:text-skybrand-600 transition">Kurikulum</a>
+                    <a href="#silabus" class="nav-link hover:text-skybrand-600 transition">Silabus</a>
+                    <a href="#profil-guru" class="nav-link hover:text-skybrand-600 transition">Profil Guru</a>
+                    <a href="#portal-ortu" class="nav-link hover:text-skybrand-600 transition">Portal Ortu</a>
+                    <a href="#observasi" class="nav-link hover:text-skybrand-600 transition">Observasi</a>
+                    <a href="#paket" class="nav-link hover:text-skybrand-600 transition">Paket</a>
+                </nav>
+
+                <!-- CTA & Mobile Toggle -->
+                <div class="flex items-center gap-2">
+                    <button onclick="openBookingModal('Sesi Trial / Asesmen 1-on-1')" class="hidden sm:inline-flex items-center gap-2 bg-pinkbrand-500 hover:bg-pinkbrand-600 text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full shadow-md shadow-pink-200 transition transform hover:-translate-y-0.5">
+                        <span>✨</span> Booking Trial
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" aria-label="Menu Navigasi">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Drawer -->
+            <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 space-y-1.5">
+                <a href="#lab" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-skybrand-50">Mini Learning Lab</a>
+                <a href="#kurikulum" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-skybrand-50">5 Area Kurikulum</a>
+                <a href="#silabus" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-skybrand-50">Silabus 12 Minggu</a>
+                <a href="#profil-guru" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-skybrand-50">Profil & Portofolio Guru</a>
+                <a href="#portal-ortu" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-skybrand-50">Portal Orang Tua & DIY Kit</a>
+                <a href="#observasi" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-skybrand-50">Jurnal Observasi</a>
+                <a href="#paket" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-skybrand-50">Pilihan Paket</a>
+                <button onclick="toggleMobileMenu(); openBookingModal('Sesi Trial / Asesmen 1-on-1')" class="w-full mt-2 bg-pinkbrand-500 text-white font-display font-semibold py-2.5 rounded-full shadow">
+                    ✨ Booking Trial 1-on-1
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="hero" class="relative bg-dots pt-10 pb-16 lg:pt-16 lg:pb-24 overflow-hidden no-print">
+        <!-- Decorative SVG Blobs & Montessori Geometric Shapes -->
+        <div class="absolute -top-20 -left-20 w-72 h-72 bg-sun-100 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+        <div class="absolute top-16 -right-24 w-80 h-80 bg-skybrand-100 rounded-full blur-3xl opacity-75 pointer-events-none"></div>
+        <div class="absolute -bottom-24 left-1/3 w-72 h-72 bg-pinkbrand-100 rounded-full blur-3xl opacity-65 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Left Column -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 bg-sun-100 border border-sun-400/50 text-amber-900 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full mb-5 shadow-sm">
+                        <span>🌟</span> Islamic Montessori &amp; Play-Based • Usia 3–6 Tahun
+                    </div>
+
+                    <h1 class="font-display font-bold text-3xl sm:text-4xl lg:text-[3.1rem] text-slate-900 leading-[1.18] mb-5">
+                        Menumbuhkan <span class="text-skybrand-600">Habit of Love Learning</span> Sesuai Fitrah Ananda
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-6 max-w-2xl mx-auto lg:mx-0">
+                        Belajar daring yang <strong>fun, child-centered, dan tanpa tekanan hafalan kaku</strong>. Memadukan kemandirian Montessori, fondasi Qur'an &amp; adab Islami, literasi akar bunyi (ID &amp; EN), serta panduan hangat di rumah.
+                    </p>
+
+                    <!-- Teacher Credential Trust Chips -->
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-2 mb-7">
+                        <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1 rounded-full text-xs font-bold text-slate-700 shadow-sm">🎓 M.A. UIII (IPK 3.91)</span>
+                        <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1 rounded-full text-xs font-bold text-slate-700 shadow-sm">🧸 Eks-KYZN Preschool</span>
+                        <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1 rounded-full text-xs font-bold text-slate-700 shadow-sm">📄 Policy Brief SEAMEO CECCEP</span>
+                    </div>
+
+                    <!-- Primary CTAs -->
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-3 mb-6">
+                        <button onclick="openBookingModal('Sesi Trial / Asesmen 1-on-1')" class="inline-flex items-center gap-2 bg-pinkbrand-500 hover:bg-pinkbrand-600 text-white font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-full shadow-lg shadow-pink-200 transition transform hover:-translate-y-0.5">
+                            <span>📅</span> Booking Trial 1-on-1
+                        </button>
+                        <a href="#lab" class="inline-flex items-center gap-2 bg-white hover:bg-skybrand-50 border-2 border-skybrand-400 text-skybrand-600 font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-full shadow-sm transition">
+                            <span>🧪</span> Coba Lab Belajar Gratis
+                        </a>
+                    </div>
+
+                    <!-- Quick Social/Contact Chips -->
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-3 text-xs sm:text-sm font-semibold">
+                        <a href="https://wa.me/628563298457" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-mint-600 hover:underline">
+                            <span>💬</span> 0856-3298-457
+                        </a>
+                        <span class="text-slate-300">•</span>
+                        <a href="https://instagram.com/fasya.zhraa" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-pinkbrand-600 hover:underline">
+                            <span>📸</span> @fasya.zhraa
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Quick Booking Card -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/80 border-2 border-sun-100 relative">
+                        <div class="absolute -top-3.5 -right-2 bg-sun-400 text-slate-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-full shadow rotate-2">
+                            ✨ Respon Cepat WA
+                        </div>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900 mb-1">Formulir Booking Cepat</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mb-5">Jadwalkan sesi perkenalan / asesmen awal santai bersama Bu Intan.</p>
+
+                        <form onsubmit="submitQuickHeroForm(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua (Bunda / Ayah)</label>
+                                <input id="hero-parent" type="text" required placeholder="Contoh: Bunda Aisyah" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 focus:ring-2 focus:ring-skybrand-100 outline-none text-sm transition">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Panggilan Anak</label>
+                                    <input id="hero-child" type="text" required placeholder="Contoh: Rayyan" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 focus:ring-2 focus:ring-skybrand-100 outline-none text-sm transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Rentang Usia</label>
+                                    <select id="hero-age" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-skybrand-500 outline-none text-sm">
+                                        <option value="3–4 Tahun">3–4 Tahun</option>
+                                        <option value="4–5 Tahun">4–5 Tahun</option>
+                                        <option value="5–6 Tahun">5–6 Tahun</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Fokus Pilihan</label>
+                                <select id="hero-focus" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-skybrand-500 outline-none text-sm">
+                                    <option value="Islamic Montessori Lengkap (5 Area)">Islamic Montessori Lengkap (5 Area)</option>
+                                    <option value="Literasi & Phonics (ID / EN)">Literasi & Phonics (ID / EN)</option>
+                                    <option value="Quranic, Hijaiyah & Adab">Quranic, Hijaiyah & Adab</option>
+                                    <option value="Sensorial & Numerasi Awal">Sensorial & Numerasi Awal</option>
+                                    <option value="Jalur Khusus (Pre-Boarding / Dictation)">Jalur Khusus (Pre-Boarding / Dictation)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Jadwal Preferensi</label>
+                                <select id="hero-schedule" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-skybrand-500 outline-none text-sm">
+                                    <option value="Pagi (08.30–11.00 WIB)">Pagi (08.30–11.00 WIB)</option>
+                                    <option value="Siang (13.00–15.00 WIB)">Siang (13.00–15.00 WIB)</option>
+                                    <option value="Sore (15.30–17.00 WIB)">Sore (15.30–17.00 WIB)</option>
+                                    <option value="Akhir Pekan / Fleksibel">Akhir Pekan / Fleksibel</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-mint-500 hover:bg-mint-600 text-white font-display font-bold text-sm sm:text-base py-3 rounded-xl shadow-lg shadow-emerald-200 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                <span>💬</span> Kirim Booking via WhatsApp
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Strip -->
+            <div class="mt-12 lg:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+                <div class="bg-white rounded-2xl p-5 border border-sun-100 shadow-sm text-center">
+                    <div class="font-display font-bold text-2xl sm:text-3xl text-sun-500">3–6 Thn</div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Children's House</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-skybrand-100 shadow-sm text-center">
+                    <div class="font-display font-bold text-2xl sm:text-3xl text-skybrand-600">5 Area</div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Kurikulum Terpadu</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-pinkbrand-100 shadow-sm text-center">
+                    <div class="font-display font-bold text-2xl sm:text-3xl text-pinkbrand-600">12 Minggu</div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Silabus 1 Term</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-mint-100 shadow-sm text-center">
+                    <div class="font-display font-bold text-2xl sm:text-3xl text-mint-600">1-on-1 / Kecil</div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-600 mt-1">Sesi Live &amp; Handbook</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MINI LEARNING LAB (4 TAB INTERAKTIF) ==================== -->
+    <section id="lab" class="py-16 lg:py-20 bg-white border-t border-slate-100 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="inline-block bg-skybrand-100 text-skybrand-600 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Mini Learning Lab Gratis</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900">Coba Metode Montessori Secara Langsung</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">4 aktivitas interaktif ramah anak &amp; orang tua — kumpulkan bintang belajarnya!</p>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-sun-100 border border-sun-400/50 px-4 py-2 rounded-full shadow-sm w-fit">
+                    <span class="text-lg">⭐</span>
+                    <span class="font-display font-bold text-amber-900 text-sm">Bintang Belajar: <span id="star-count">0</span> ★</span>
+                </div>
+            </div>
+
+            <!-- Lab Tab Switcher -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-6">
+                <button onclick="switchLabTab('sand')" id="lab-tab-sand" class="lab-tab-btn p-3.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition text-left flex items-center gap-2.5 bg-sun-100 border-sun-400 text-amber-900 shadow-sm">
+                    <span class="text-xl">✍️</span> <span>1. Baki Pasir Digital</span>
+                </button>
+                <button onclick="switchLabTab('tpl')" id="lab-tab-tpl" class="lab-tab-btn p-3.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition text-left flex items-center gap-2.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <span class="text-xl">🖐️</span> <span>2. Three-Period Lesson</span>
+                </button>
+                <button onclick="switchLabTab('ispy')" id="lab-tab-ispy" class="lab-tab-btn p-3.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition text-left flex items-center gap-2.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <span class="text-xl">🔍</span> <span>3. I Spy &amp; Sound Box</span>
+                </button>
+                <button onclick="switchLabTab('tower')" id="lab-tab-tower" class="lab-tab-btn p-3.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition text-left flex items-center gap-2.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <span class="text-xl">🧱</span> <span>4. Pink Tower &amp; Simbol</span>
+                </button>
+            </div>
+
+            <!-- Lab Panel Container -->
+            <div class="bg-cream rounded-3xl p-5 sm:p-8 border-2 border-slate-200/80 shadow-sm relative overflow-hidden" id="lab-stage">
+                <!-- TAB 1: SAND TRAY -->
+                <div id="lab-panel-sand" class="lab-panel">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div>
+                                <h3 class="font-display font-bold text-xl text-slate-900">Baki Pasir Digital (Sand Tray)</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Pilih huruf/angka panduan di bawah, lalu telusuri bentuknya menggunakan jari atau mouse di atas pasir.</p>
+                            </div>
+                            <!-- Group Picker -->
+                            <div class="flex flex-wrap gap-1.5" id="sand-group-btns">
+                                <button onclick="setSandGroup('vokal')" id="sg-vokal" class="sg-btn text-xs font-bold px-3 py-1.5 rounded-full bg-skybrand-500 text-white">Vokal Biru</button>
+                                <button onclick="setSandGroup('konsonan')" id="sg-konsonan" class="sg-btn text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">Konsonan Pink</button>
+                                <button onclick="setSandGroup('hijaiyah')" id="sg-hijaiyah" class="sg-btn text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">Hijaiyah</button>
+                                <button onclick="setSandGroup('angka')" id="sg-angka" class="sg-btn text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">Angka 1–3</button>
+                            </div>
+                            <!-- Char Buttons -->
+                            <div id="sand-char-list" class="flex flex-wrap gap-2"></div>
+                            <!-- Info Box -->
+                            <div id="sand-guide-info" class="bg-white rounded-2xl p-3.5 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium"></div>
+                            <!-- Controls -->
+                            <div class="space-y-2">
+                                <label class="flex items-center justify-between text-xs font-bold text-slate-600">
+                                    <span>Ketebalan Jari</span>
+                                    <span id="brush-val">18px</span>
+                                </label>
+                                <input type="range" id="sand-brush" min="10" max="34" value="18" oninput="document.getElementById('brush-val').textContent=this.value+'px'" class="w-full accent-sun-500">
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button onclick="speakCurrentSand()" class="flex-1 bg-skybrand-500 hover:bg-skybrand-600 text-white font-display font-bold text-sm py-2.5 px-4 rounded-xl shadow transition">🔊 Dengar Bunyi</button>
+                                <button onclick="clearSandCanvas()" class="flex-1 bg-sun-400 hover:bg-sun-500 text-slate-900 font-display font-bold text-sm py-2.5 px-4 rounded-xl shadow transition">✨ Kocok Pasir</button>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7">
+                            <div class="rounded-3xl p-2 bg-amber-800/15 border-4 border-amber-700/30 shadow-inner">
+                                <canvas id="sand-canvas" class="w-full h-[300px] sm:h-[340px] rounded-2xl block"></canvas>
+                            </div>
+                            <p class="text-[11px] text-slate-500 text-center mt-2">Tip: Gunakan 2 jari (telunjuk &amp; tengah) saat latihan di tablet atau HP.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: THREE-PERIOD LESSON -->
+                <div id="lab-panel-tpl" class="lab-panel hidden">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="text-center mb-5">
+                            <h3 class="font-display font-bold text-xl text-slate-900">Simulasi Three-Period Lesson</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">Metode penyajian 3 tahap Montessori yang singkat, objektif, dan bebas tekanan.</p>
+                        </div>
+                        <!-- Topic Switcher -->
+                        <div class="flex justify-center gap-2 mb-4">
+                            <button onclick="setTplDeck('vokal')" id="tpl-deck-vokal" class="tpl-deck-btn text-xs font-bold px-4 py-1.5 rounded-full bg-skybrand-500 text-white">Vokal (a, i, u)</button>
+                            <button onclick="setTplDeck('hijaiyah')" id="tpl-deck-hijaiyah" class="tpl-deck-btn text-xs font-bold px-4 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">Hijaiyah (ا, ب, ت)</button>
+                            <button onclick="setTplDeck('angka')" id="tpl-deck-angka" class="tpl-deck-btn text-xs font-bold px-4 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">Angka (1, 2, 3)</button>
+                        </div>
+                        <!-- 3 Step Tabs -->
+                        <div class="grid grid-cols-3 gap-2 mb-5">
+                            <button onclick="setTplStep(1)" id="tpl-step-1" class="py-2 rounded-xl text-xs font-bold bg-white text-skybrand-600 border-2 border-skybrand-500 shadow-sm">1. Penamaan</button>
+                            <button onclick="setTplStep(2)" id="tpl-step-2" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-500 border border-slate-200">2. Pengenalan</button>
+                            <button onclick="setTplStep(3)" id="tpl-step-3" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-500 border border-slate-200">3. Mandiri</button>
+                        </div>
+                        <!-- Interactive Stage -->
+                        <div id="tpl-stage" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center relative overflow-hidden">
+                            <span id="tpl-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider bg-sun-100 text-amber-800 px-3 py-1 rounded-full mb-2"></span>
+                            <p id="tpl-prompt" class="font-display font-semibold text-base sm:text-lg text-slate-800 mb-5"></p>
+                            <div id="tpl-cards" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-md mx-auto mb-5"></div>
+                            <div id="tpl-actions" class="flex justify-center gap-2 mb-3"></div>
+                            <div id="tpl-feedback" class="text-sm font-semibold text-skybrand-600 min-h-[24px]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: I SPY & SOUND MATCHING -->
+                <div id="lab-panel-ispy" class="lab-panel hidden">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h3 class="font-display font-bold text-xl text-slate-900">I Spy &amp; Pink Object Box</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">Klik 1 kartu benda, lalu klik huruf awal Montessori-nya (biru = vokal, pink = konsonan).</p>
+                            </div>
+                            <button onclick="resetISpy()" class="text-xs font-bold bg-white border border-slate-200 hover:bg-slate-50 px-4 py-2 rounded-full">↻ Main Ulang</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Benda</div>
+                                <div id="ispy-objects" class="space-y-2.5"></div>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Pilih Huruf Awal</div>
+                                <div id="ispy-letters" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-3 gap-2.5"></div>
+                            </div>
+                        </div>
+                        <div id="ispy-status" class="mt-5 text-center text-sm font-bold text-slate-700"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: PINK TOWER & SIMBOL KATA -->
+                <div id="lab-panel-tower" class="lab-panel hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Pink Tower Mini Game -->
+                        <div class="bg-white rounded-3xl p-6 border border-pinkbrand-100 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-display font-bold text-lg text-slate-900">Menara Pink (Pink Tower)</h3>
+                                <button onclick="resetTower()" class="text-xs font-bold text-pinkbrand-600 hover:underline">Reset</button>
+                            </div>
+                            <p class="text-xs text-slate-600 mb-4">Klik balok dari yang <strong>terbesar (5) ke terkecil (1)</strong> untuk membangun menara.</p>
+                            <!-- Tower Stack View -->
+                            <div id="tower-stack" class="h-40 bg-pinkbrand-50/60 rounded-2xl border border-dashed border-pinkbrand-300 flex flex-col-reverse items-center justify-start p-3 gap-1 mb-4"></div>
+                            <!-- Choices -->
+                            <div id="tower-choices" class="flex flex-wrap justify-center gap-2"></div>
+                            <div id="tower-feedback" class="text-xs font-semibold text-center mt-3 text-slate-600 min-h-[18px]"></div>
+                        </div>
+                        <!-- Simbol Kata: Bola Merah vs Piramida Hitam -->
+                        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-900 mb-1">Simbol Tata Bahasa Montessori</h3>
+                                <p class="text-xs text-slate-600 mb-5">Sentuh kedua simbol di bawah untuk melihat perbedaan sifatnya!</p>
+                                <div class="space-y-4">
+                                    <!-- Red Ball -->
+                                    <div onclick="triggerRedBall()" class="cursor-pointer bg-red-50/70 hover:bg-red-50 border-2 border-red-200 rounded-2xl p-4 transition">
+                                        <div class="flex items-center gap-4 mb-2">
+                                            <div id="red-ball-el" class="w-12 h-12 rounded-full bg-gradient-to-br from-red-400 to-red-600 shadow-lg shrink-0"></div>
+                                            <div>
+                                                <div class="font-display font-bold text-red-700 text-sm">Bola Merah = Kata Kerja (Verb)</div>
+                                                <div class="text-xs text-slate-600">Bulat, penuh energi, mudah bergerak (lari, lompat, baca).</div>
+                                            </div>
+                                        </div>
+                                        <span class="text-[11px] font-bold text-red-600">Klik untuk menggelindingkan bola →</span>
+                                    </div>
+                                    <!-- Black Pyramid -->
+                                    <div onclick="showToast('Piramida Hitam (Kata Benda) bersifat kokoh, tetap, dan tidak mudah bergerak!')" class="cursor-pointer bg-slate-100 hover:bg-slate-200/70 border-2 border-slate-300 rounded-2xl p-4 transition">
+                                        <div class="flex items-center gap-4">
+                                            <svg class="w-12 h-12 shrink-0" viewBox="0 0 64 64">
+                                                <polygon points="32,6 6,54 58,54" fill="#0F172A"/>
+                                                <polygon points="32,6 32,54 58,54" fill="#334155"/>
+                                            </svg>
+                                            <div>
+                                                <div class="font-display font-bold text-slate-900 text-sm">Piramida Hitam = Kata Benda (Noun)</div>
+                                                <div class="text-xs text-slate-600">Kokoh, padat, tetap di tempatnya (buku, meja, apel).</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== KUIS KESIAPAN MONTESSORI ==================== -->
+    <section id="kuis" class="py-16 lg:py-20 bg-gradient-to-br from-pinkbrand-50 via-cream to-sun-50 border-t border-slate-100 no-print">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center mb-8">
+                <span class="inline-block bg-pinkbrand-100 text-pinkbrand-600 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Kuis Kesiapan Belajar</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">Cek Kesiapan Montessori Ananda</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1">5 pertanyaan singkat untuk mengetahui profil 5 area dan rekomendasi program terbaik.</p>
+            </div>
+            <div id="quiz-box" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-pinkbrand-100 shadow-lg"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 5 AREA KURIKULUM ==================== -->
+    <section id="kurikulum" class="py-16 lg:py-20 bg-white no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-block bg-skybrand-100 text-skybrand-600 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Peta Visual Kurikulum</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900">5 Area Kurikulum Islamic Montessori</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">Klik salah satu area untuk melihat filosofi, media ramah rumah, dan contoh aktivitas 15 menit.</p>
+            </div>
+            <div id="curriculum-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6"></div>
+            <div id="curriculum-detail" class="rounded-3xl p-6 sm:p-8 border-2 shadow-sm transition-all"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SILABUS INTERAKTIF 12 MINGGU ==================== -->
+    <section id="silabus" class="py-16 lg:py-20 bg-cream border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 no-print">
+                <div>
+                    <span class="inline-block bg-sun-100 text-amber-800 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Peta Jalan 1 Term</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900">Silabus Interaktif 12 Minggu</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Klik minggu mana saja untuk melihat pembagian Sesi Live 1, Sesi Live 2, &amp; Aktivitas Rumah.</p>
+                </div>
+                <button onclick="printSection('silabus-print-area')" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full shadow transition w-fit">
+                    <span>🖨️</span> Cetak Silabus (A4)
+                </button>
+            </div>
+
+            <!-- Controls: Month Tabs + Search + Filter -->
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center mb-6 no-print">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setSyllabusMonth(1)" id="syl-m-1" class="syl-month-btn px-4 py-2 rounded-full font-display font-semibold text-xs sm:text-sm border transition">Bulan 1: Aku &amp; Kebersihan</button>
+                    <button onclick="setSyllabusMonth(2)" id="syl-m-2" class="syl-month-btn px-4 py-2 rounded-full font-display font-semibold text-xs sm:text-sm border transition">Bulan 2: Keluarga &amp; Keteraturan</button>
+                    <button onclick="setSyllabusMonth(3)" id="syl-m-3" class="syl-month-btn px-4 py-2 rounded-full font-display font-semibold text-xs sm:text-sm border transition">Bulan 3: Alam &amp; Syukur</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="syl-area-filter" onchange="renderSyllabus()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold outline-none">
+                        <option value="all">Semua Area</option>
+                        <option value="islamic">Practical Life &amp; Adab</option>
+                        <option value="quran">Quranic &amp; Arabic</option>
+                        <option value="lang">Language &amp; Phonics</option>
+                        <option value="math">Sensorial &amp; Math</option>
+                        <option value="culture">Culture &amp; Cosmic</option>
+                    </select>
+                    <input id="syl-search" type="text" oninput="renderSyllabus()" placeholder="Cari: Sandpaper, LMA, Al-Ikhlas..." class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm outline-none focus:border-skybrand-500">
+                </div>
+            </div>
+
+            <div id="silabus-print-area">
+                <div class="hidden print:block mb-4 border-b pb-2">
+                    <h2 class="font-display font-bold text-xl">Silabus Term 1 (12 Minggu) — Learning with Intan</h2>
+                    <p class="text-xs text-slate-500">Islamic Montessori • Children's House (3–6 Tahun)</p>
+                </div>
+                <div id="syllabus-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PROFIL & PORTOFOLIO GURU ==================== -->
+    <section id="profil-guru" class="py-16 lg:py-20 bg-white border-t border-slate-100 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                <!-- Photo Card -->
+                <div class="lg:col-span-4">
+                    <div class="bg-cream rounded-3xl p-6 border-2 border-sun-100 shadow-lg text-center">
+                        <div class="relative w-48 h-48 mx-auto mb-4">
+                            <div class="w-full h-full rounded-3xl overflow-hidden border-4 border-white shadow-md bg-gradient-to-br from-sun-100 via-pinkbrand-100 to-skybrand-100 flex items-center justify-center relative">
+                                <img id="teacher-photo" src="1000279023.jpg" alt="Intan Fasya Zahara, M.A." class="w-full h-full object-cover" onerror="handlePhotoError()">
+                                <div id="teacher-fallback" class="hidden w-full h-full flex flex-col items-center justify-center text-slate-700">
+                                    <span class="font-display font-bold text-5xl text-skybrand-600">IFZ</span>
+                                    <span class="text-[11px] font-semibold mt-1">Intan Fasya Zahara</span>
+                                </div>
+                            </div>
+                            <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap bg-sun-400 text-slate-900 font-display font-bold text-[11px] px-3 py-1 rounded-full shadow">
+                                ⭐ Magna Cum Laude • 3.91
+                            </span>
+                        </div>
+
+                        <h2 class="font-display font-bold text-xl text-slate-900 mt-4">Intan Fasya Zahara, M.A.</h2>
+                        <p class="text-xs font-semibold text-pinkbrand-600 mb-3">Founder &amp; Directress • Learning with Intan</p>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            Pendidik anak usia dini &amp; kurikulum berbasis <em>wellbeing</em> dengan pengalaman mengajar internasional 3+ tahun di lingkungan bilingual (Inggris &amp; Arab).
+                        </p>
+
+                        <!-- Upload Photo Control -->
+                        <div class="flex flex-col gap-2 mb-4">
+                            <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 bg-skybrand-50 hover:bg-skybrand-100 border border-skybrand-200 text-skybrand-600 text-xs font-bold py-2 px-3 rounded-xl transition">
+                                <span>📷</span> Unggah / Ganti Foto Profil
+                                <input type="file" accept="image/*" class="hidden" onchange="uploadTeacherPhoto(event)">
+                            </label>
+                            <button id="reset-photo-btn" onclick="resetTeacherPhoto()" class="hidden text-[11px] font-semibold text-slate-400 hover:text-slate-600">Reset ke default</button>
+                            <p class="text-[10px] text-slate-400">Otomatis memuat <code>1000279023.jpg</code> jika satu folder, atau unggah foto langsung di sini.</p>
+                        </div>
+
+                        <!-- Contact Links -->
+                        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                            <a href="https://wa.me/628563298457" target="_blank" rel="noopener" class="bg-mint-50 text-mint-600 py-2 rounded-xl hover:bg-mint-100 transition">💬 WhatsApp</a>
+                            <a href="https://instagram.com/fasya.zhraa" target="_blank" rel="noopener" class="bg-pinkbrand-50 text-pinkbrand-600 py-2 rounded-xl hover:bg-pinkbrand-100 transition">📸 Instagram</a>
+                            <a href="mailto:intanfasya28@gmail.com" class="bg-sun-50 text-sun-600 py-2 rounded-xl hover:bg-sun-100 transition">✉️ Email</a>
+                            <a href="https://www.linkedin.com/in/intan-fasya-zahara-77877b1b9" target="_blank" rel="noopener" class="bg-skybrand-50 text-skybrand-600 py-2 rounded-xl hover:bg-skybrand-100 transition">🔗 LinkedIn</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio Tabs -->
+                <div class="lg:col-span-8">
+                    <div class="mb-5">
+                        <span class="inline-block bg-sun-100 text-amber-800 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Profil &amp; Portofolio Guru</span>
+                        <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">Rekam Jejak Pendidikan &amp; Pengajaran</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button onclick="setPortfolioTab('exp')" id="pf-tab-exp" class="pf-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-display font-bold border transition bg-skybrand-500 text-white border-skybrand-500">Pengalaman Mengajar</button>
+                        <button onclick="setPortfolioTab('edu')" id="pf-tab-edu" class="pf-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-display font-bold border transition bg-white text-slate-600 border-slate-200">Pendidikan &amp; Riset</button>
+                        <button onclick="setPortfolioTab('award')" id="pf-tab-award" class="pf-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-display font-bold border transition bg-white text-slate-600 border-slate-200">Penghargaan &amp; Proyek</button>
+                        <button onclick="setPortfolioTab('skill')" id="pf-tab-skill" class="pf-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-display font-bold border transition bg-white text-slate-600 border-slate-200">Keahlian &amp; Bahasa</button>
+                    </div>
+                    <div id="portfolio-content" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PORTAL ORANG TUA & PRINTABLE DIY KIT ==================== -->
+    <section id="portal-ortu" class="py-16 lg:py-20 bg-cream border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center max-w-2xl mx-auto mb-10 no-print">
+                <span class="inline-block bg-mint-100 text-mint-600 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Portal Orang Tua</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900">Home Learning Hub &amp; Printable DIY Kit</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">Checklist persiapan rumah tersimpan otomatis di browser, dilengkapi kartu DIY siap cetak A4.</p>
+            </div>
+
+            <!-- Checklist Persiapan Rumah -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-sun-100 shadow-sm mb-8 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-900">✅ Checklist Prepared Environment (DIY)</h3>
+                        <p class="text-xs text-slate-500">Status centang dan item tambahan tersimpan otomatis di <code>localStorage</code>.</p>
+                    </div>
+                    <span id="chk-stats" class="font-display font-bold text-mint-600 text-base">0/6 siap</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-5">
+                    <div id="chk-bar" class="h-full bg-gradient-to-r from-sun-400 to-mint-500 rounded-full transition-all duration-300" style="width:0%"></div>
+                </div>
+                <!-- Filter & Add -->
+                <div class="flex flex-col sm:flex-row justify-between gap-3 mb-5">
+                    <div class="flex gap-1.5">
+                        <button onclick="setChkFilter('all')" id="cf-all" class="cf-btn text-xs font-bold px-3 py-1.5 rounded-full bg-slate-900 text-white">Semua</button>
+                        <button onclick="setChkFilter('todo')" id="cf-todo" class="cf-btn text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">Belum Siap</button>
+                        <button onclick="setChkFilter('done')" id="cf-done" class="cf-btn text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">Sudah Siap</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="chk-new-input" type="text" placeholder="Tambah item DIY sendiri..." class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-mint-500">
+                        <button onclick="addCustomChecklist()" class="bg-mint-500 hover:bg-mint-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">+ Tambah</button>
+                        <button onclick="resetChecklist()" class="text-xs font-semibold text-slate-400 hover:text-red-500 px-2">Reset</button>
+                    </div>
+                </div>
+                <div id="checklist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
+
+            <!-- Accordion Home Handbook Bulan 1 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm mb-8 no-print">
+                <h3 class="font-display font-bold text-xl text-slate-900 mb-4">📘 Panduan Singkat Home Handbook — Bulan 1</h3>
+                <div class="space-y-2.5" id="handbook-accordion"></div>
+            </div>
+
+            <!-- Generator Printable DIY Kit A4 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-skybrand-100 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 no-print">
+                    <div>
+                        <span class="inline-block bg-skybrand-100 text-skybrand-600 text-[11px] font-bold uppercase px-3 py-1 rounded-full mb-1">Siap Cetak A4</span>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-900">Generator Printable DIY Kit</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="printSection('diy-kit-preview')" class="bg-skybrand-500 hover:bg-skybrand-600 text-white font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow">🖨️ Cetak Lembar Ini (A4)</button>
+                        <button onclick="printAllKit()" class="bg-slate-900 hover:bg-slate-800 text-white font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow">📚 Cetak Semua Kit</button>
+                    </div>
+                </div>
+                <!-- Kit Tabs -->
+                <div class="flex flex-wrap gap-2 mb-6 no-print">
+                    <button onclick="setKitTab('letters')" id="kt-letters" class="kt-btn text-xs font-bold px-3.5 py-1.5 rounded-full bg-pinkbrand-500 text-white">1. Sandpaper Letters</button>
+                    <button onclick="setKitTab('hijaiyah')" id="kt-hijaiyah" class="kt-btn text-xs font-bold px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600">2. Hijaiyah Raba</button>
+                    <button onclick="setKitTab('numbers')" id="kt-numbers" class="kt-btn text-xs font-bold px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600">3. Angka 1–3</button>
+                    <button onclick="setKitTab('matching')" id="kt-matching" class="kt-btn text-xs font-bold px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600">4. Sound Matching</button>
+                    <button onclick="setKitTab('prewriting')" id="kt-prewriting" class="kt-btn text-xs font-bold px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600">5. Kuantitas &amp; Pre-Writing</button>
+                </div>
+                <div id="diy-kit-preview"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== JURNAL OBSERVASI & PORTOFOLIO ==================== -->
+    <section id="observasi" class="py-16 lg:py-20 bg-white border-t border-slate-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center max-w-2xl mx-auto mb-10 no-print">
+                <span class="inline-block bg-sun-100 text-amber-800 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Evaluasi Tanpa Rapor Angka</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900">Jurnal Observasi &amp; Portofolio Anak</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1">Klik indikator perkembangan ananda bulan ini — grafik ringkasan akan terbarui secara real-time.</p>
+            </div>
+
+            <div id="obs-print-area" class="bg-cream rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-sm">
+                <!-- Identitas Anak -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Anak</label>
+                        <input id="obs-child-name" type="text" oninput="saveObsMeta()" placeholder="Contoh: Hana" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Usia</label>
+                        <input id="obs-child-age" type="text" oninput="saveObsMeta()" placeholder="Contoh: 4 Tahun" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Periode Bulan</label>
+                        <input id="obs-period" type="text" oninput="saveObsMeta()" placeholder="Contoh: Bulan 1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Table -->
+                    <div class="lg:col-span-8 overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[480px]">
+                            <thead>
+                                <tr class="border-b-2 border-slate-200 text-xs uppercase text-slate-500">
+                                    <th class="pb-3 pr-3 font-bold">Indikator Bulan 1</th>
+                                    <th class="pb-3 px-2 text-center font-bold">Belum</th>
+                                    <th class="pb-3 px-2 text-center font-bold">Mulai</th>
+                                    <th class="pb-3 px-2 text-center font-bold">Mandiri</th>
+                                </tr>
+                            </thead>
+                            <tbody id="obs-tbody" class="divide-y divide-slate-200 text-sm"></tbody>
+                        </table>
+                    </div>
+                    <!-- SVG Donut Summary -->
+                    <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 text-center">
+                        <h4 class="font-display font-bold text-sm text-slate-800 mb-3">Ringkasan Visual Real-Time</h4>
+                        <svg id="obs-donut" viewBox="0 0 120 120" class="w-32 h-32 mx-auto mb-3"></svg>
+                        <div class="space-y-1.5 text-xs font-bold text-left px-2">
+                            <div class="flex justify-between"><span class="text-slate-500">● Belum Tertarik</span><span id="obs-pct-belum">0%</span></div>
+                            <div class="flex justify-between"><span class="text-sun-600">● Mulai Mencoba</span><span id="obs-pct-mulai">0%</span></div>
+                            <div class="flex justify-between"><span class="text-mint-600">● Mampu Mandiri</span><span id="obs-pct-mandiri">0%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catatan -->
+                <div class="mt-6">
+                    <label class="block font-display font-bold text-sm text-slate-800 mb-1.5">📝 Catatan Orang Tua</label>
+                    <textarea id="obs-note" rows="3" oninput="saveObsMeta()" placeholder="Aktivitas favorit ananda atau hal yang ingin didiskusikan dengan Bu Intan..." class="w-full p-4 rounded-2xl border border-slate-200 bg-white text-sm outline-none focus:border-skybrand-500"></textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-3 mt-5 no-print">
+                    <button onclick="sendObsToWA()" class="bg-mint-500 hover:bg-mint-600 text-white font-display font-bold text-sm px-5 py-2.5 rounded-full shadow transition">💬 Kirim Ringkasan ke Bu Intan (WA)</button>
+                    <button onclick="printSection('obs-print-area')" class="bg-slate-900 hover:bg-slate-800 text-white font-display font-bold text-sm px-5 py-2.5 rounded-full shadow transition">🖨️ Cetak Laporan Observasi</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PAKET BELAJAR & FAQ ==================== -->
+    <section id="paket" class="py-16 lg:py-20 bg-dots border-t border-slate-100 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="inline-block bg-pinkbrand-100 text-pinkbrand-600 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2">Pilihan Program</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900">Paket Belajar Fleksibel</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">Hubungi admin via WhatsApp untuk rincian biaya transparan sesuai kebutuhan ananda.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-16">
+                <!-- Trial -->
+                <div class="bg-white rounded-3xl p-7 border-2 border-slate-100 shadow-sm flex flex-col">
+                    <span class="w-fit bg-skybrand-100 text-skybrand-600 text-xs font-bold px-3 py-1 rounded-full mb-3">Pengenalan</span>
+                    <h3 class="font-display font-bold text-xl text-slate-900">Sesi Trial / Asesmen 1-on-1</h3>
+                    <p class="text-sm text-slate-500 mt-1 mb-5">Kenalan santai &amp; pemetaan kesiapan belajar ananda bersama Bu Intan.</p>
+                    <div class="font-display font-bold text-xl text-skybrand-600 mb-5">Konsultasi Biaya via WA</div>
+                    <ul class="space-y-2.5 text-sm text-slate-600 mb-7 flex-1">
+                        <li>✓ 1 sesi live interaktif 1-on-1</li>
+                        <li>✓ Observasi minat, fokus &amp; kesiapan</li>
+                        <li>✓ Rekomendasi program &amp; jadwal</li>
+                        <li>✓ Diskusi singkat bersama orang tua</li>
+                    </ul>
+                    <button onclick="openBookingModal('Sesi Trial / Asesmen 1-on-1')" class="w-full py-3 rounded-xl font-display font-bold text-sm border-2 border-skybrand-500 text-skybrand-600 hover:bg-skybrand-50 transition">Hubungi Admin</button>
+                </div>
+
+                <!-- Bulanan (Populer) -->
+                <div class="bg-white rounded-3xl p-7 border-2 border-pinkbrand-500 shadow-xl shadow-pink-100 flex flex-col relative md:-translate-y-2">
+                    <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-pinkbrand-500 text-white font-display font-bold text-xs px-4 py-1 rounded-full shadow">⭐ Paling Populer</span>
+                    <span class="w-fit bg-pinkbrand-100 text-pinkbrand-600 text-xs font-bold px-3 py-1 rounded-full mb-3 mt-1">Reguler</span>
+                    <h3 class="font-display font-bold text-xl text-slate-900">Paket Bulanan (8 Sesi Live)</h3>
+                    <p class="text-sm text-slate-500 mt-1 mb-5">Program terstruktur 2x/minggu dengan dukungan Home Handbook &amp; DIY Kit.</p>
+                    <div class="font-display font-bold text-xl text-pinkbrand-600 mb-5">Konsultasi Biaya via WA</div>
+                    <ul class="space-y-2.5 text-sm text-slate-600 mb-7 flex-1">
+                        <li>✓ <strong>8 Sesi Live</strong> (30–40 menit / sesi)</li>
+                        <li>✓ Mencakup 5 Area Islamic Montessori</li>
+                        <li>✓ PDF <em>Home Handbook</em> &amp; <em>Printable DIY Kit</em></li>
+                        <li>✓ Catatan observasi mingguan guru</li>
+                    </ul>
+                    <button onclick="openBookingModal('Paket Bulanan (8 Sesi Live + Handbook)')" class="w-full py-3 rounded-xl font-display font-bold text-sm bg-pinkbrand-500 hover:bg-pinkbrand-600 text-white shadow-lg shadow-pink-200 transition">Daftar Paket Bulanan</button>
+                </div>
+
+                <!-- Intensif -->
+                <div class="bg-white rounded-3xl p-7 border-2 border-sun-100 shadow-sm flex flex-col">
+                    <span class="w-fit bg-sun-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-3">Jalur Khusus</span>
+                    <h3 class="font-display font-bold text-xl text-slate-900">Paket Intensif &amp; Optional Track</h3>
+                    <p class="text-sm text-slate-500 mt-1 mb-5">Term penuh 12 minggu atau jalur khusus Pre-Boarding, Dictation &amp; Tahfidz.</p>
+                    <div class="font-display font-bold text-xl text-amber-600 mb-5">Konsultasi Biaya via WA</div>
+                    <ul class="space-y-2.5 text-sm text-slate-600 mb-7 flex-1">
+                        <li>✓ Kurikulum kustom sesuai target anak</li>
+                        <li>✓ Opsi <em>Pre-Boarding / Dictation (EN &amp; AR)</em></li>
+                        <li>✓ Pendampingan Tahfidz &amp; UMMI</li>
+                        <li>✓ Laporan Portofolio akhir term</li>
+                    </ul>
+                    <button onclick="openBookingModal('Paket Intensif & Jalur Khusus')" class="w-full py-3 rounded-xl font-display font-bold text-sm bg-sun-400 hover:bg-sun-500 text-slate-900 shadow-sm transition">Hubungi Admin</button>
+                </div>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="max-w-3xl mx-auto">
+                <h3 class="font-display font-bold text-2xl text-slate-900 text-center mb-6">Pertanyaan yang Sering Diajukan (FAQ)</h3>
+                <div id="faq-container" class="space-y-3"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-900 text-slate-300 pt-14 pb-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-slate-800">
+                <div>
+                    <div class="font-display font-bold text-xl text-white mb-2">Learning with <span class="text-skybrand-400">Intan</span></div>
+                    <p class="text-sm text-slate-400 leading-relaxed">Platform edukasi anak usia dini (3–6 tahun) berbasis Islamic Montessori &amp; Play-Based Learning untuk menumbuhkan fitrah kemandirian dan cinta belajar.</p>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-white mb-3">Navigasi Cepat</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#lab" class="hover:text-sun-400 transition">Mini Learning Lab</a></li>
+                        <li><a href="#kurikulum" class="hover:text-sun-400 transition">5 Area Kurikulum</a></li>
+                        <li><a href="#silabus" class="hover:text-sun-400 transition">Silabus 12 Minggu</a></li>
+                        <li><a href="#profil-guru" class="hover:text-sun-400 transition">Profil Guru</a></li>
+                        <li><a href="#portal-ortu" class="hover:text-sun-400 transition">Portal Orang Tua &amp; DIY Kit</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-white mb-3">Kontak Resmi</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="https://wa.me/628563298457" target="_blank" rel="noopener" class="text-mint-500 hover:underline">💬 WA: 0856-3298-457</a></li>
+                        <li><a href="mailto:intanfasya28@gmail.com" class="hover:text-sun-400 transition">✉️ intanfasya28@gmail.com</a></li>
+                        <li><a href="https://instagram.com/fasya.zhraa" target="_blank" rel="noopener" class="text-pinkbrand-400 hover:underline">📸 @fasya.zhraa</a></li>
+                        <li><a href="https://www.linkedin.com/in/intan-fasya-zahara-77877b1b9" target="_blank" rel="noopener" class="text-skybrand-400 hover:underline">🔗 LinkedIn Intan Fasya Zahara</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-6 text-center text-xs text-slate-500">© 2026 Learning with Intan (Intan Learning). All rights reserved.</div>
+        </div>
+    </footer>
+
+    <!-- Floating Buttons -->
+    <div class="fixed bottom-5 right-5 z-30 flex flex-col gap-2.5 no-print">
+        <button id="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="hidden w-11 h-11 rounded-full bg-white border border-slate-200 shadow-lg text-slate-700 hover:bg-slate-50 flex items-center justify-center font-bold transition" title="Ke Atas">↑</button>
+        <a href="https://wa.me/628563298457" target="_blank" rel="noopener" class="w-13 h-13 p-3.5 rounded-full bg-mint-500 hover:bg-mint-600 text-white shadow-xl flex items-center justify-center transition transform hover:scale-105" title="Chat WhatsApp 0856-3298-457">
+            <span class="text-2xl leading-none">💬</span>
+        </a>
+    </div>
+
+    <!-- ==================== MODAL DETAIL MINGGU ==================== -->
+    <div id="week-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeWeekModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            <div id="week-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL BOOKING JADWAL ==================== -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+            <button onclick="closeBookingModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            <h3 class="font-display font-bold text-xl text-slate-900 mb-1">Booking Jadwal Belajar</h3>
+            <p class="text-xs text-slate-500 mb-4">Pesan akan diteruskan ke WhatsApp Bu Intan (0856-3298-457).</p>
+            <form onsubmit="submitModalBooking(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Paket</label>
+                    <input id="bm-pkg" type="text" readonly class="w-full px-3.5 py-2 rounded-xl bg-skybrand-50 border border-skybrand-200 text-skybrand-600 font-bold text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua</label>
+                        <input id="bm-parent" required type="text" placeholder="Bunda..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Anak</label>
+                        <input id="bm-child" required type="text" placeholder="Rayyan" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Usia</label>
+                        <select id="bm-age" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                            <option>3–4 Tahun</option><option>4–5 Tahun</option><option>5–6 Tahun</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Preferensi Hari/Jam</label>
+                        <input id="bm-time" type="text" placeholder="Senin Pagi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Khusus (Opsional)</label>
+                    <textarea id="bm-note" rows="2" placeholder="Minat anak, fokus belajar, dll..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 bg-mint-500 hover:bg-mint-600 text-white font-display font-bold text-sm py-2.5 rounded-xl shadow">💬 Kirim WA</button>
+                    <button type="button" onclick="copyBookingMessage()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 rounded-xl">Salin Pesan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const WA_NUMBER = '628563298457';
+
+        // ---------- HELPERS: STORAGE & TOAST ----------
+        function lsGet(key, fallback) {
+            try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+            catch { return fallback; }
+        }
+        function lsSet(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+        }
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bg = type === 'success' ? 'bg-mint-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-900';
+            el.className = `${bg} text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full shadow-xl transition-all opacity-0 translate-y-2`;
+            el.textContent = msg;
+            c.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+        function addStar(n = 1) {
+            const cur = lsGet('intan_stars', 0) + n;
+            lsSet('intan_stars', cur);
+            document.getElementById('star-count').textContent = cur;
+        }
+        function launchConfetti(container) {
+            const colors = ['#FBBF24', '#38BDF8', '#F472B6', '#10B981'];
+            for (let i = 0; i < 18; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.backgroundColor = colors[i % colors.length];
+                p.style.left = Math.random() * 90 + 5 + '%';
+                p.style.top = '10%';
+                container.appendChild(p);
+                setTimeout(() => p.remove(), 1250);
+            }
+        }
+        function openWA(text) {
+            window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        }
+        function printSection(id) {
+            document.querySelectorAll('.print-target').forEach(el => el.classList.remove('print-target'));
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('print-target');
+            window.print();
+            setTimeout(() => el.classList.remove('print-target'), 500);
+        }
+
+        // ---------- NAVBAR & SCROLL ----------
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+        window.addEventListener('scroll', () => {
+            const topBtn = document.getElementById('back-to-top');
+            if (window.scrollY > 400) topBtn.classList.remove('hidden');
+            else topBtn.classList.add('hidden');
+        });
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // ---------- BOOKING FORMS ----------
+        function submitQuickHeroForm(e) {
+            e.preventDefault();
+            const parent = document.getElementById('hero-parent').value.trim();
+            const child = document.getElementById('hero-child').value.trim();
+            const age = document.getElementById('hero-age').value;
+            const focus = document.getElementById('hero-focus').value;
+            const sched = document.getElementById('hero-schedule').value;
+            const msg = `Assalamu'alaikum Bu Intan 😊\nSaya *${parent}* ingin booking Trial/Asesmen 1-on-1 untuk ananda *${child}* (${age}).\n🎯 Fokus: ${focus}\n⏰ Preferensi: ${sched}\n\nMohon info jadwal & biayanya ya. Terima kasih!`;
+            openWA(msg);
+            showToast('Membuka WhatsApp...', 'success');
+        }
+        function openBookingModal(pkg, notePrefill = '') {
+            document.getElementById('bm-pkg').value = pkg;
+            if (notePrefill) document.getElementById('bm-note').value = notePrefill;
+            const m = document.getElementById('booking-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeBookingModal() {
+            const m = document.getElementById('booking-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function buildModalMsg() {
+            const pkg = document.getElementById('bm-pkg').value;
+            const parent = document.getElementById('bm-parent').value.trim() || '-';
+            const child = document.getElementById('bm-child').value.trim() || '-';
+            const age = document.getElementById('bm-age').value;
+            const time = document.getElementById('bm-time').value.trim() || 'Fleksibel';
+            const note = document.getElementById('bm-note').value.trim();
+            return `Assalamu'alaikum Bu Intan 😊\nSaya ingin booking:\n📌 *Paket:* ${pkg}\n👩 *Ortu:* ${parent}\n👧 *Anak:* ${child} (${age})\n⏰ *Waktu:* ${time}${note ? `\n📝 *Catatan:* ${note}` : ''}\n\nMohon info jadwal & biayanya ya. Terima kasih!`;
+        }
+        function submitModalBooking(e) {
+            e.preventDefault();
+            openWA(buildModalMsg());
+            closeBookingModal();
+            showToast('Pesan siap dikirim via WhatsApp!', 'success');
+        }
+        function copyBookingMessage() {
+            const t = document.createElement('textarea');
+            t.value = buildModalMsg();
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand('copy');
+            t.remove();
+            showToast('Pesan berhasil disalin!', 'success');
+        }
+
+        // ---------- LAB TAB SWITCHER ----------
+        function switchLabTab(tab) {
+            document.querySelectorAll('.lab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`lab-panel-${tab}`).classList.remove('hidden');
+            const styles = {
+                sand: 'bg-sun-100 border-sun-400 text-amber-900 shadow-sm',
+                tpl: 'bg-skybrand-100 border-skybrand-400 text-skybrand-600 shadow-sm',
+                ispy: 'bg-pinkbrand-100 border-pinkbrand-400 text-pinkbrand-600 shadow-sm',
+                tower: 'bg-mint-100 border-mint-500 text-mint-600 shadow-sm'
+            };
+            document.querySelectorAll('.lab-tab-btn').forEach(b => {
+                b.className = 'lab-tab-btn p-3.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition text-left flex items-center gap-2.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
+            });
+            document.getElementById(`lab-tab-${tab}`).className = `lab-tab-btn p-3.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition text-left flex items-center gap-2.5 ${styles[tab]}`;
+            if (tab === 'sand') setTimeout(resizeSandCanvas, 60);
+        }
+
+        // ---------- LAB 1: SAND TRAY CANVAS ----------
+        const sandGroups = {
+            vokal: { label: 'Vokal Biru', items: [
+                { ch: 'a', tip: 'Bunyi /a/ seperti apel. Mulai dari tengah, buat lingkaran kecil lalu tarik garis turun.' },
+                { ch: 'i', tip: 'Bunyi /i/ seperti ikan. Tarik lurus dari atas ke bawah, lalu beri titik.' },
+                { ch: 'u', tip: 'Bunyi /u/ seperti uang. Turun, melengkung ke kanan, lalu naik sedikit.' },
+                { ch: 'e', tip: 'Bunyi /e/ seperti ember. Garis datar ke kanan, lalu lengkung ke atas & bawah.' },
+                { ch: 'o', tip: 'Bunyi /o/ seperti obat. Mulai dari atas, buat lingkaran penuh.' }
+            ]},
+            konsonan: { label: 'Konsonan Pink', items: [
+                { ch: 'm', tip: 'Bunyi /mmm/ seperti mangkok. Tarik turun, lalu buat 2 lengkungan bukit.' },
+                { ch: 's', tip: 'Bunyi /sss/ seperti sendok. Mengalir seperti ular kecil dari atas ke bawah.' },
+                { ch: 'b', tip: 'Bunyi /b/ seperti bola. Tarik garis lurus turun, lalu beri perut di kanan.' }
+            ]},
+            hijaiyah: { label: 'Hijaiyah', items: [
+                { ch: 'ا', tip: 'Alif — tarik garis lurus dari atas ke bawah.' },
+                { ch: 'ب', tip: 'Ba — mulai dari kanan ke kiri seperti perahu, beri 1 titik di bawah.' },
+                { ch: 'ت', tip: 'Ta — perahu kanan ke kiri, beri 2 titik di atas.' },
+                { ch: 'ث', tip: 'Tsa — perahu kanan ke kiri, beri 3 titik di atas.' },
+                { ch: 'ج', tip: 'Ja — mulai dari atas kanan ke kiri lalu lengkung bawah, 1 titik di tengah.' },
+                { ch: 'ح', tip: 'Ha — sama seperti Ja, tanpa titik.' },
+                { ch: 'خ', tip: 'Kho — sama seperti Ja, 1 titik di atas.' }
+            ]},
+            angka: { label: 'Angka 1–3', items: [
+                { ch: '1', tip: 'Satu — tarik lurus dari atas ke bawah.' },
+                { ch: '2', tip: 'Dua — lengkung dari atas, turun miring, lalu datar ke kanan.' },
+                { ch: '3', tip: 'Tiga — dua lengkungan halus menghadap kiri.' }
+            ]}
+        };
+        let curSandGroup = 'vokal', curSandIdx = 0;
+        const sandCanvas = document.getElementById('sand-canvas');
+        const sandCtx = sandCanvas.getContext('2d');
+        let drawing = false, lastX = 0, lastY = 0;
+
+        function setSandGroup(g) {
+            curSandGroup = g; curSandIdx = 0;
+            document.querySelectorAll('.sg-btn').forEach(b => b.className = 'sg-btn text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600');
+            document.getElementById(`sg-${g}`).className = 'sg-btn text-xs font-bold px-3 py-1.5 rounded-full bg-skybrand-500 text-white';
+            renderSandControls();
+            drawSandGuide();
+        }
+        function renderSandControls() {
+            const list = sandGroups[curSandGroup].items;
+            document.getElementById('sand-char-list').innerHTML = list.map((it, i) => `
+                <button onclick="selectSandChar(${i})" class="w-11 h-11 rounded-xl border-2 font-display font-bold text-xl transition ${curSandGroup==='hijaiyah'?'font-arabic text-2xl':''} ${i===curSandIdx?'bg-sun-400 border-sun-600 text-slate-900 shadow':'bg-white border-slate-200 text-slate-700'}">${it.ch}</button>
+            `).join('');
+            document.getElementById('sand-guide-info').textContent = list[curSandIdx].tip;
+        }
+        function selectSandChar(i) {
+            curSandIdx = i; renderSandControls(); drawSandGuide();
+        }
+        function resizeSandCanvas() {
+            const rect = sandCanvas.getBoundingClientRect();
+            if (rect.width === 0) return;
+            sandCanvas.width = rect.width;
+            sandCanvas.height = rect.height;
+            drawSandGuide();
+        }
+        function drawSandGuide() {
+            const w = sandCanvas.width, h = sandCanvas.height;
+            sandCtx.clearRect(0, 0, w, h);
+            const ch = sandGroups[curSandGroup].items[curSandIdx].ch;
+            sandCtx.save();
+            sandCtx.fillStyle = 'rgba(180, 83, 9, 0.16)';
+            sandCtx.textAlign = 'center';
+            sandCtx.textBaseline = 'middle';
+            sandCtx.font = curSandGroup === 'hijaiyah' ? `bold ${Math.min(w,h)*0.65}px Amiri, serif` : `bold ${Math.min(w,h)*0.62}px Fredoka, sans-serif`;
+            sandCtx.fillText(ch, w / 2, h / 2 + 8);
+            sandCtx.restore();
+        }
+        function clearSandCanvas() {
+            drawSandGuide();
+            showToast('Pasir diratakan kembali! ✨');
+        }
+        function speakCurrentSand() {
+            const text = sandGroups[curSandGroup].items[curSandIdx].ch;
+            try {
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = curSandGroup === 'hijaiyah' ? 'ar-SA' : 'id-ID';
+                    u.rate = 0.8;
+                    window.speechSynthesis.speak(u);
+                } else showToast('Audio tidak didukung browser ini.', 'warn');
+            } catch { showToast('Audio tidak didukung browser ini.', 'warn'); }
+        }
+        function getPos(e) {
+            const r = sandCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - r.left, y: clientY - r.top };
+        }
+        sandCanvas.addEventListener('pointerdown', e => { drawing = true; const p = getPos(e); lastX = p.x; lastY = p.y; });
+        sandCanvas.addEventListener('pointermove', e => {
+            if (!drawing) return;
+            const p = getPos(e);
+            const size = parseInt(document.getElementById('sand-brush').value, 10);
+            sandCtx.beginPath();
+            sandCtx.moveTo(lastX, lastY);
+            sandCtx.lineTo(p.x, p.y);
+            sandCtx.strokeStyle = 'rgba(146, 64, 14, 0.45)';
+            sandCtx.lineWidth = size;
+            sandCtx.lineCap = 'round';
+            sandCtx.stroke();
+            sandCtx.beginPath();
+            sandCtx.moveTo(lastX, lastY);
+            sandCtx.lineTo(p.x, p.y);
+            sandCtx.strokeStyle = 'rgba(255, 251, 235, 0.85)';
+            sandCtx.lineWidth = size * 0.45;
+            sandCtx.lineCap = 'round';
+            sandCtx.stroke();
+            lastX = p.x; lastY = p.y;
+        });
+        ['pointerup', 'pointerleave'].forEach(ev => sandCanvas.addEventListener(ev, () => drawing = false));
+        window.addEventListener('resize', resizeSandCanvas);
+
+        // ---------- LAB 2: THREE-PERIOD LESSON ----------
+        const tplDecks = {
+            vokal: [
+                { s: 'a', label: '/a/ seperti apel', cls: 'bg-skybrand-100 border-skybrand-400 text-skybrand-600' },
+                { s: 'i', label: '/i/ seperti ikan', cls: 'bg-skybrand-100 border-skybrand-400 text-skybrand-600' },
+                { s: 'u', label: '/u/ seperti uang', cls: 'bg-skybrand-100 border-skybrand-400 text-skybrand-600' }
+            ],
+            hijaiyah: [
+                { s: 'ا', label: 'Alif', cls: 'bg-mint-100 border-mint-500 text-mint-600 font-arabic' },
+                { s: 'ب', label: 'Ba', cls: 'bg-mint-100 border-mint-500 text-mint-600 font-arabic' },
+                { s: 'ت', label: 'Ta', cls: 'bg-mint-100 border-mint-500 text-mint-600 font-arabic' }
+            ],
+            angka: [
+                { s: '1', label: 'Satu (•)', cls: 'bg-sun-100 border-sun-400 text-amber-800' },
+                { s: '2', label: 'Dua (••)', cls: 'bg-sun-100 border-sun-400 text-amber-800' },
+                { s: '3', label: 'Tiga (•••)', cls: 'bg-sun-100 border-sun-400 text-amber-800' }
+            ]
+        };
+        let tplDeck = 'vokal', tplStep = 1, tplTarget = 0, tplRevealed = false;
+        function setTplDeck(d) {
+            tplDeck = d; tplTarget = 0; tplRevealed = false;
+            document.querySelectorAll('.tpl-deck-btn').forEach(b => b.className = 'tpl-deck-btn text-xs font-bold px-4 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600');
+            document.getElementById(`tpl-deck-${d}`).className = 'tpl-deck-btn text-xs font-bold px-4 py-1.5 rounded-full bg-skybrand-500 text-white';
+            renderTpl();
+        }
+        function setTplStep(s) {
+            tplStep = s; tplTarget = Math.floor(Math.random() * 3); tplRevealed = false;
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`tpl-step-${i}`).className = i === s
+                    ? 'py-2 rounded-xl text-xs font-bold bg-white text-skybrand-600 border-2 border-skybrand-500 shadow-sm'
+                    : 'py-2 rounded-xl text-xs font-bold bg-white text-slate-500 border border-slate-200';
+            }
+            renderTpl();
+        }
+        function renderTpl() {
+            const items = tplDecks[tplDeck];
+            const badge = document.getElementById('tpl-badge');
+            const prompt = document.getElementById('tpl-prompt');
+            const cards = document.getElementById('tpl-cards');
+            const actions = document.getElementById('tpl-actions');
+            const fb = document.getElementById('tpl-feedback');
+            actions.innerHTML = ''; fb.textContent = '';
+
+            if (tplStep === 1) {
+                badge.textContent = 'Tahap 1: Penamaan (Naming)';
+                prompt.textContent = 'Klik setiap kartu untuk mendengar & mengenalinya:';
+                cards.innerHTML = items.map((it, i) => `<button onclick="clickTpl(${i})" class="rounded-2xl border-2 p-5 text-4xl font-display font-bold transition hover:scale-105 ${it.cls}">${it.s}</button>`).join('');
+            } else if (tplStep === 2) {
+                badge.textContent = 'Tahap 2: Pengenalan (Recognizing)';
+                prompt.textContent = `Tunjukkan yang berbunyi "${items[tplTarget].label}"!`;
+                cards.innerHTML = items.map((it, i) => `<button onclick="clickTpl(${i})" class="rounded-2xl border-2 p-5 text-4xl font-display font-bold transition hover:scale-105 ${it.cls}">${it.s}</button>`).join('');
+            } else {
+                badge.textContent = 'Tahap 3: Pengulangan Mandiri (Remembering)';
+                prompt.textContent = 'Apa nama / bunyi kartu ini?';
+                const it = items[tplTarget];
+                cards.innerHTML = `<div class="col-span-3 mx-auto w-32 h-32 rounded-3xl border-2 flex items-center justify-center text-6xl font-display font-bold ${it.cls}">${it.s}</div>`;
+                if (!tplRevealed) {
+                    actions.innerHTML = `<button onclick="tplRevealed=true; renderTpl()" class="bg-skybrand-500 text-white text-xs font-bold px-5 py-2 rounded-full">Buka Jawaban</button>`;
+                } else {
+                    fb.textContent = `Jawabannya: ${it.label}`;
+                    actions.innerHTML = `
+                        <button onclick="addStar(1); launchConfetti(document.getElementById('tpl-stage')); showToast('Hebat! +1 Bintang ★', 'success'); setTplStep(3);" class="bg-mint-500 text-white text-xs font-bold px-4 py-2 rounded-full">✓ Sudah Ingat (+1★)</button>
+                        <button onclick="setTplStep(3)" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-full">↻ Ulangi Lagi</button>
+                    `;
+                }
+            }
+        }
+        function clickTpl(i) {
+            const items = tplDecks[tplDeck];
+            const fb = document.getElementById('tpl-feedback');
+            if (tplStep === 1) {
+                fb.textContent = `🗣️ "Ini adalah ${items[i].label}."`;
+            } else if (tplStep === 2) {
+                if (i === tplTarget) {
+                    addStar(1);
+                    launchConfetti(document.getElementById('tpl-stage'));
+                    fb.textContent = `🎉 Tepat! Itu ${items[i].label} (+1 ★)`;
+                    showToast('Pintar sekali! +1 Bintang ★', 'success');
+                } else {
+                    fb.textContent = `😊 Yang itu ${items[i].label}. Yuk coba cari ${items[tplTarget].label} lagi dengan santai.`;
+                }
+            }
+        }
+
+        // ---------- LAB 3: I SPY & SOUND BOX ----------
+        const ispyItems = [
+            { id: 'apel', label: 'Apel', emoji: '🍎', letter: 'a', type: 'v' },
+            { id: 'mangkok', label: 'Mangkok', emoji: '🥣', letter: 'm', type: 'c' },
+            { id: 'sendok', label: 'Sendok', emoji: '🥄', letter: 's', type: 'c' },
+            { id: 'bola', label: 'Bola', emoji: '⚽', letter: 'b', type: 'c' },
+            { id: 'ikan', label: 'Ikan', emoji: '🐟', letter: 'i', type: 'v' }
+        ];
+        let ispySelected = null, ispyMatched = [];
+        function renderISpy() {
+            document.getElementById('ispy-objects').innerHTML = ispyItems.map(it => {
+                const done = ispyMatched.includes(it.id);
+                const sel = ispySelected === it.id;
+                return `<button ${done?'disabled':''} onclick="ispySelected='${it.id}'; renderISpy();" class="w-full flex items-center justify-between p-3 rounded-2xl border-2 text-sm font-bold transition ${done?'bg-mint-50 border-mint-400 text-mint-700 opacity-75':sel?'bg-sun-100 border-sun-500 shadow':'bg-white border-slate-200 hover:border-skybrand-300'}">
+                    <span>${it.emoji} ${it.label}</span>
+                    <span>${done?'✓ Cocok':sel?'Dipilih':''}</span>
+                </button>`;
+            }).join('');
+            const letters = [{l:'a',t:'v'},{l:'i',t:'v'},{l:'m',t:'c'},{l:'s',t:'c'},{l:'b',t:'c'}];
+            document.getElementById('ispy-letters').innerHTML = letters.map(x => {
+                const clr = x.t === 'v' ? 'bg-skybrand-100 border-skybrand-400 text-skybrand-600' : 'bg-pinkbrand-100 border-pinkbrand-400 text-pinkbrand-600';
+                return `<button onclick="matchISpy('${x.l}')" class="h-14 rounded-2xl border-2 font-display font-bold text-2xl transition hover:scale-105 ${clr}">${x.l}</button>`;
+            }).join('');
+            document.getElementById('ispy-status').textContent = ispyMatched.length === ispyItems.length
+                ? '🎉 Alhamdulillah! Semua benda cocok dengan bunyi awalnya!'
+                : `Terpasang: ${ispyMatched.length} / ${ispyItems.length}`;
+        }
+        function matchISpy(l) {
+            if (!ispySelected) { showToast('Pilih benda dulu ya!', 'warn'); return; }
+            const obj = ispyItems.find(x => x.id === ispySelected);
+            if (obj.letter === l) {
+                ispyMatched.push(obj.id);
+                ispySelected = null;
+                addStar(1);
+                showToast(`Benar! ${obj.label} berawalan /${l}/ (+1★)`, 'success');
+                if (ispyMatched.length === ispyItems.length) launchConfetti(document.getElementById('lab-stage'));
+                renderISpy();
+            } else {
+                showToast(`Belum tepat, dengarkan bunyi awal ${obj.label} lagi ya 😊`, 'warn');
+            }
+        }
+        function resetISpy() { ispySelected = null; ispyMatched = []; renderISpy(); }
+
+        // ---------- LAB 4: PINK TOWER & RED BALL ----------
+        let towerBuilt = [];
+        function renderTower() {
+            const stack = document.getElementById('tower-stack');
+            stack.innerHTML = towerBuilt.map(sz => `<div style="width:${sz*30}px" class="h-6 rounded-lg bg-gradient-to-r from-pinkbrand-400 to-pinkbrand-500 text-white text-[10px] font-bold flex items-center justify-center shadow">${sz}</div>`).join('');
+            const remain = [5,4,3,2,1].filter(x => !towerBuilt.includes(x)).sort(() => Math.random() - 0.5);
+            document.getElementById('tower-choices').innerHTML = remain.map(sz => `<button onclick="addTowerBlock(${sz})" class="px-4 py-2 rounded-xl bg-pinkbrand-100 hover:bg-pinkbrand-200 border border-pinkbrand-400 font-display font-bold text-pinkbrand-600 text-xs">Balok ${sz}</button>`).join('');
+            if (towerBuilt.length === 5) {
+                document.getElementById('tower-feedback').textContent = '🎉 Menara Pink selesai! Keseimbangan & urutan sempurna.';
+            }
+        }
+        function addTowerBlock(sz) {
+            const expected = 5 - towerBuilt.length;
+            if (sz === expected) {
+                towerBuilt.push(sz);
+                document.getElementById('tower-feedback').textContent = `Bagus! Balok ${sz} diletakkan.`;
+                if (towerBuilt.length === 5) { addStar(2); launchConfetti(document.getElementById('lab-stage')); showToast('Menara selesai! +2 Bintang ★', 'success'); }
+                renderTower();
+            } else {
+                document.getElementById('tower-feedback').textContent = '😊 Coba cari balok yang paling besar dulu di antara yang tersisa (Auto-Correction).';
+            }
+        }
+        function resetTower() { towerBuilt = []; document.getElementById('tower-feedback').textContent = ''; renderTower(); }
+        function triggerRedBall() {
+            const el = document.getElementById('red-ball-el');
+            el.classList.remove('rolling');
+            void el.offsetWidth;
+            el.classList.add('rolling');
+            showToast('Bola Merah (Kata Kerja) bergerak aktif! 🏃');
+        }
+
+        // ---------- KUIS KESIAPAN ----------
+        const quizQ = [
+            { q: '1. Berapa rentang usia ananda saat ini?', opts: [['3–4 Tahun', 1], ['4–5 Tahun', 2], ['5–6 Tahun', 3]] },
+            { q: '2. Berapa lama rentang fokus ananda saat bermain?', opts: [['5–10 menit', 1], ['10–20 menit', 2], ['> 20 menit', 3]] },
+            { q: '3. Bagaimana pengenalan bunyi huruf & Hijaiyah?', opts: [['Baru mulai / belum kenal', 1], ['Kenal sebagian', 2], ['Sudah lancar dasar', 3]] },
+            { q: '4. Kemandirian praktis (merapikan mainan/menuang)?', opts: [['Perlu dibantu penuh', 1], ['Mulai mencoba sendiri', 2], ['Sudah cukup mandiri', 3]] },
+            { q: '5. Preferensi pendampingan di rumah?', opts: [['Ingin coba Trial dulu', 1], ['Siap dampingi 10–15 mnt/hari', 2], ['Ingin jalur intensif', 3]] }
+        ];
+        let qIdx = 0, qAnswers = [];
+        function renderQuiz() {
+            const box = document.getElementById('quiz-box');
+            if (qIdx < quizQ.length) {
+                const cur = quizQ[qIdx];
+                box.innerHTML = `
+                    <div class="flex justify-between text-xs font-bold text-pinkbrand-600 mb-2"><span>Pertanyaan ${qIdx+1}/${quizQ.length}</span><span>${Math.round(qIdx/quizQ.length*100)}%</span></div>
+                    <div class="w-full h-2 bg-pinkbrand-100 rounded-full mb-5 overflow-hidden"><div class="h-full bg-pinkbrand-500 rounded-full transition-all" style="width:${qIdx/quizQ.length*100}%"></div></div>
+                    <h4 class="font-display font-bold text-lg text-slate-900 mb-4">${cur.q}</h4>
+                    <div class="space-y-2.5 mb-5">${cur.opts.map(([lbl, v]) => `<button onclick="pickQuiz(${v})" class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-pinkbrand-400 hover:bg-pinkbrand-50 text-sm font-semibold transition">${lbl}</button>`).join('')}</div>
+                    ${qIdx>0?`<button onclick="qIdx--; renderQuiz()" class="text-xs font-bold text-slate-400 hover:text-slate-600">← Kembali</button>`:''}
+                `;
+            } else {
+                const total = qAnswers.reduce((a,b)=>a+b,0);
+                const rec = total <= 8 ? 'Sesi Trial / Asesmen 1-on-1' : tot
